@@ -17,7 +17,7 @@ def health():
     return "OK"
 
 # --- Твой код бота ---
-TOKEN = os.environ.get("TELEGRAM_TOKEN")  # Токен берётся из переменной окружения
+TOKEN = os.environ.get("TELEGRAM_TOKEN") 
 
 CATEGORIES = {
     "Уют": [
@@ -108,11 +108,13 @@ def run_bot():
     app_bot = Application.builder().token(TOKEN).build()
     app_bot.add_handler(CommandHandler("start", start))
     app_bot.add_handler(CallbackQueryHandler(button))
-    app_bot.run_polling()
+    # Запускаем бота в режиме polling
+    app_bot.run_polling(close_loop=False)
 
 if __name__ == "__main__":
-    # Запускаем бота в фоновом потоке
-    threading.Thread(target=run_bot, daemon=True).start()
-    # Запускаем Flask, чтобы Render видел открытый порт
+    # Запускаем Flask в фоновом потоке, чтобы Render видел порт
     port = int(os.environ.get("PORT", 10000))
-    app.run(host="0.0.0.0", port=port)
+    threading.Thread(target=lambda: app.run(host="0.0.0.0", port=port), daemon=True).start()
+    
+    # Запускаем бота
+    run_bot()
